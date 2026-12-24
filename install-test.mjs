@@ -1,4 +1,4 @@
-import {mkdtempSync,cpSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
+import {existsSync,mkdtempSync,cpSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {spawnSync} from 'node:child_process'
@@ -26,12 +26,21 @@ try{
       assert.equal(JSON.parse(fs.readFileSync(path.join(dest,'package.json'))).name,'@local/'+name)
     }
   `)
-  const run=()=>spawnSync(win?'pwsh':'sh',win?['-NoProfile','-File','install.ps1','desktop']:['install.sh','desktop'],{cwd,env:{...process.env,DSH_CLI:cli,DSH_HOME:home},encoding:'utf8'})
+  const pwsh=join(process.env.ProgramFiles||'','PowerShell','7','pwsh.exe')
+  const shell=win?(existsSync(pwsh)?pwsh:'pwsh.exe'):'sh'
+  const run=()=>{
+    const child=spawnSync(shell,win?['-NoProfile','-File',join(cwd,'install.ps1'),'desktop']:[join(cwd,'install.sh'),'desktop'],{env:{...process.env,DSH_CLI:cli,DSH_HOME:home},encoding:'utf8'})
+    if(child.error)throw child.error
+    assert.equal(child.signal,null)
+    return child
+  }
   const result=run()
   assert.equal(result.status,0,result.stderr)
   assert.match(result.stdout,/8 installed versions verified/)
   const packages=join(cwd,'packages')
   appendFileSync(join(packages,readdirSync(packages)[0]),'damage')
-  assert.notEqual(run().status,0)
+  const damaged=run()
+  assert.notEqual(damaged.status,0)
+  assert.match(damaged.stderr+damaged.stdout,/checksum mismatch|FAILED|did NOT match/i)
   console.log('Installer contract, Unicode paths, unpacked versions and checksum rejection passed')
 }finally{rmSync(scratch,{recursive:true,force:true})}
