@@ -21,7 +21,8 @@ try{
       const [,name]=path.basename(pack).match(/^local-(dsh-[a-z-]+)-[0-9.]+\.tgz$/)
       const dest=path.join(process.env.DSH_HOME,'profiles/desktop/node_modules/@local',name)
       fs.mkdirSync(dest,{recursive:true})
-      require('node:child_process').execFileSync('tar',['-xf',pack,'--strip-components','1','-C',dest])
+      // Windows tar loses Unicode in command-line paths. Node handles both paths.
+      require('node:child_process').execFileSync('tar',['-xzf','-','--strip-components','1'],{cwd:dest,input:fs.readFileSync(pack)})
       assert.equal(JSON.parse(fs.readFileSync(path.join(dest,'package.json'))).name,'@local/'+name)
     }
   `)
