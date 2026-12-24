@@ -1,4 +1,4 @@
-import {existsSync,realpathSync,mkdirSync,cpSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
+import {existsSync,realpathSync,mkdirSync,copyFileSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {spawnSync} from 'node:child_process'
@@ -9,7 +9,11 @@ mkdirSync(scratch)
 const cwd=join(scratch,'安装目录')
 const win=process.platform==='win32'
 try{
-  cpSync(resolve(process.argv[2]),cwd,{recursive:true})
+  const source=resolve(process.argv[2])
+  mkdirSync(join(cwd,'packages'),{recursive:true})
+  for(const file of ['install.ps1','install.sh','SHA256SUMS',...readdirSync(join(source,'packages')).map(f=>join('packages',f))]){
+    copyFileSync(join(source,file),join(cwd,file))
+  }
   for(const f of ['install.ps1','install.sh','SHA256SUMS'])assert.ok(existsSync(join(cwd,f)),f)
   const home=join(scratch,'test-profile')
   const cli=join(scratch,win?'test.ps1':'test.sh')
