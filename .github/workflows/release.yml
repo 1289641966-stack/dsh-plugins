@@ -1,0 +1,60 @@
+name: DSH suite release
+on:
+  push:
+    tags: ['suite-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: dsh-plugins
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node dsh-plugins/pinned.mjs --clone
+      - run: node dsh-plugins/check-all.mjs --install-engine --bench
+      - run: node dsh-plugins/bundle.mjs offline
+      - run: node dsh-plugins/install-test.mjs offline
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite
+          path: offline/
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/suite-v')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: suite
+          path: offline
+      - name: Publish verified offline set
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^suite-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          (cd offline && sha256sum -c SHA256SUMS && zip -qr "../$TAG.zip" .)
+          sha256sum "$TAG.zip" > "$TAG.zip.sha256"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes "DSH offline installer and eight pinned plugin packages" "$TAG.zip" "$TAG.zip.sha256" offline/release-manifest.json offline/release-lock.json

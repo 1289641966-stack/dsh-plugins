@@ -1,0 +1,30 @@
+name: Plugin catalog
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: dsh-plugins
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test dsh-plugins/catalog.test.mjs
+      - name: Compare published plugin sources
+        shell: bash
+        run: |
+          for name in code-atlas data-space github-workbench project-memory school-mail side-chat translate-excel video-to-text; do
+            git clone --depth 1 "https://github.com/1289641966-stack/dsh-$name.git" "dsh-$name"
+          done
+      - run: node dsh-plugins/sync-versions.mjs --check
+      - run: node dsh-plugins/sync-shared.mjs --check

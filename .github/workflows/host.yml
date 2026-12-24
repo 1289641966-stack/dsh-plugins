@@ -1,0 +1,23 @@
+name: DSH real host acceptance
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macOS, Linux, Windows]
+    runs-on: [self-hosted, "${{ matrix.os }}", dsh-isolated]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: dsh-plugins
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node dsh-plugins/pinned.mjs --clone
+      - run: node dsh-plugins/bundle.mjs offline
+      - run: node dsh-plugins/host.mjs offline
