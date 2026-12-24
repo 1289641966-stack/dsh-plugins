@@ -1,13 +1,16 @@
-import {existsSync,mkdtempSync,cpSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
+import {existsSync,realpathSync,mkdirSync,cpSync,readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync,chmodSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
-const scratch=mkdtempSync(join(tmpdir(),'DSH 部署 '))
+import {randomUUID} from 'node:crypto'
+const scratch=join(realpathSync.native(tmpdir()),'DSH 部署 '+randomUUID().slice(0,10))
+mkdirSync(scratch)
 const cwd=join(scratch,'安装目录')
 const win=process.platform==='win32'
 try{
   cpSync(resolve(process.argv[2]),cwd,{recursive:true})
+  for(const f of ['install.ps1','install.sh','SHA256SUMS'])assert.ok(existsSync(join(cwd,f)),f)
   const home=join(scratch,'test-profile')
   const cli=join(scratch,win?'test.ps1':'test.sh')
   writeFileSync(cli,win?'node "$PSScriptRoot/test.cjs" @args\nif($LASTEXITCODE){exit $LASTEXITCODE}\n':'#!/bin/sh\nexec node "$(dirname "$0")/test.cjs" "$@"\n')
