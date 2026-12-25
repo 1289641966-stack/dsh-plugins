@@ -3,42 +3,42 @@
   "plugins": {
     "dsh-code-atlas": {
       "package": "@local/dsh-code-atlas",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-data-space": {
       "package": "@local/dsh-data-space",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-github-workbench": {
       "package": "@local/dsh-github-workbench",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-project-memory": {
       "package": "@local/dsh-project-memory",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-school-mail": {
       "package": "@local/dsh-school-mail",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-side-chat": {
       "package": "@local/dsh-side-chat",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-translate-excel": {
       "package": "@local/dsh-translate-excel",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "dsh": "^0.3.0-rc.4"
     },
     "dsh-video-to-text": {
       "package": "@local/dsh-video-to-text",
-      "version": "1.15.3",
+      "version": "1.15.4",
       "dsh": "^0.3.0-rc.4"
     }
   }
