@@ -38,7 +38,7 @@
     },
     "dsh-video-to-text": {
       "package": "@local/dsh-video-to-text",
-      "version": "1.14.0",
+      "version": "1.14.1",
       "dsh": "^0.3.0-rc.4"
     }
   }
