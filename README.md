@@ -15,7 +15,7 @@
 | 同济大学邮箱 | <https://github.com/1289641966-stack/dsh-school-mail> | 1.8.0 | 在 DSH 里浏览、搜索、阅读同济学校邮箱，保存草稿并下载附件 |
 | 侧边聊天 | <https://github.com/1289641966-stack/dsh-side-chat> | 1.5.0 | 在右侧边栏打开基于当前对话的侧聊，共享上下文但不在正文显示主对话记录 |
 | 翻译与 Excel 词汇本 | <https://github.com/1289641966-stack/dsh-translate-excel> | 1.7.1 | 中英互译、流式输出、可选 AI 校对、模型选择，并自动把重点词汇写入 Excel 词汇本 |
-| 视频转文字 | <https://github.com/1289641966-stack/dsh-video-to-text> | 1.15.0 | 抖音/B站/YouTube 字幕与本地 ASR 兜底、说话人区分、OCR、术语清洗、AI 校对和多格式导出 |
+| 视频转文字 | <https://github.com/1289641966-stack/dsh-video-to-text> | 1.15.3 | 抖音/B站/YouTube 字幕与本地 ASR 兜底、说话人区分、OCR、术语清洗、AI 校对和多格式导出 |
 
 纯文本地址列表（按字母顺序，便于复制）：
 
